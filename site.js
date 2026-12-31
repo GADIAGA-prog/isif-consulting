@@ -1,4 +1,4 @@
-const $=s=>document.querySelector(s), wa=t=>'https://wa.me/22676251570?text='+encodeURIComponent(t)
+const $=s=>document.querySelector(s), mailDraft=(subject,body)=>'mailto:contact@isifconsulting.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body)
 $('#menu').onclick=()=>$('#menu').setAttribute('aria-expanded',$('nav').classList.toggle('open'))
 $('nav').onclick=()=>{$('nav').classList.remove('open');$('#menu').setAttribute('aria-expanded','false')}
 const c=$('canvas')
@@ -39,12 +39,12 @@ let f=$('#diag'),out=$('output')
 f.onchange=()=>out.replaceChildren()
 f.onsubmit=e=>{e.preventDefault()
 let a=f.elements.goal,b=f.elements.stage,t=['Préparez un plan d’enquête avec trois indicateurs et la population à observer.','Décrivez un parcours utilisateur et réalisez une maquette du principal écran.','Établissez un suivi mensuel des encaissements, dépenses et soldes.','Construisez un programme autour d’un exercice concret et du niveau des participants.'][a.selectedIndex]+' '+['Commencez par un atelier de cadrage pour définir le périmètre et le budget.','Réunissez un échantillon anonymisé et vérifiez les informations manquantes.','Recensez les difficultés actuelles et mesurez le temps perdu sur une semaine.'][b.selectedIndex]
-let link=document.createElement('a');link.textContent='Partager mon diagnostic sur WhatsApp';link.href=wa('Bonjour ISIF Consulting, '+a.value+' — '+b.value+'. '+t);out.replaceChildren(t,document.createElement('br'),link)}
+let link=document.createElement('a');link.textContent='Envoyer mon diagnostic par e-mail';link.href=mailDraft('Diagnostic de projet – '+a.value,'Bonjour ISIF Consulting, '+a.value+' — '+b.value+'. '+t);out.replaceChildren(t,document.createElement('br'),link)}
 }
 if($('#contact')){
 let f=$('#contact'),k=new URLSearchParams(location.search).get('service')
 f.elements.service.selectedIndex=Math.max(0,['projet','statistique','informatique','finance','formation'].indexOf(k))
-f.onsubmit=e=>{e.preventDefault();let a=Object.fromEntries(new FormData(f)),t='Bonjour ISIF Consulting, je suis '+a.person+'.\n'+a.service+' — '+a.message; location.href=wa(t)}
+f.onsubmit=e=>{e.preventDefault();let a=Object.fromEntries(new FormData(f)),t='Bonjour ISIF Consulting, je suis '+a.person+'.\n'+a.service+' — '+a.message; location.href=mailDraft('Demande – '+a.service,t)};$('#copyMail').onclick=async()=>{if(!f.reportValidity())return;const {person,service,message}=Object.fromEntries(new FormData(f)),text=['Demande – '+service,'','Bonjour ISIF Consulting,','',message.trim(),'',person.trim()].join(String.fromCharCode(10));try{await navigator.clipboard.writeText(text);f.querySelector('output').textContent='Message copié. Collez-le dans un e-mail à contact@isifconsulting.com.'}catch{prompt('Copiez votre message',text)}}
 }
 document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Lien copié'}catch{prompt('Copiez ce lien',b.dataset.copy)}})
 if($('#edit')){
