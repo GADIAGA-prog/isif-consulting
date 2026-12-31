@@ -56,3 +56,54 @@ document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=async()=>{let p=aw
 document.querySelectorAll('[data-hide]').forEach(b=>b.onclick=()=>{if(confirm('Repasser cette publication en brouillon ?'))save({hide:b.dataset.hide})})
 $('#search').oninput=e=>document.querySelectorAll('.row').forEach(el=>el.hidden=!el.textContent.toLowerCase().includes(e.target.value.toLowerCase()))
 }
+
+
+function enableShowcase(root){
+  const slides=[...root.querySelectorAll('.spot')]
+  if(slides.length<2)return
+  const nav=root.querySelector('.spot-nav'),count=nav.querySelector('span'),toggle=nav.querySelector('[data-play]')
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+  let index=0,playing=!reduced.matches,visible=false,hover=false,timer,start
+  function schedule(){
+    clearTimeout(timer)
+    toggle.textContent=playing?'Pause':'Lecture'
+    toggle.setAttribute('aria-label',playing?'Suspendre le défilement':'Lancer le défilement')
+    count.setAttribute('aria-live',playing?'off':'polite')
+    if(playing&&visible&&!hover&&!document.hidden)
+      timer=setTimeout(()=>move(1,false),6500)
+  }
+  function move(step,manual=true){
+    if(manual)playing=false
+    index=(index+step+slides.length)%slides.length
+    slides.forEach((slide,i)=>{slide.inert=i!==index;slide.setAttribute('aria-hidden',String(i!==index))})
+    count.textContent=(index+1)+' / '+slides.length
+    schedule()
+  }
+  root.classList.add('ready')
+  nav.hidden=false
+  move(0,false)
+  toggle.onclick=()=>{playing=!playing;schedule()}
+  nav.querySelectorAll('[data-step]').forEach(button=>button.onclick=()=>move(Number(button.dataset.step)))
+  root.addEventListener('focusin',e=>{if(e.target!==toggle){playing=false;schedule()}})
+  root.addEventListener('keydown',e=>{
+    if(!['ArrowRight','ArrowLeft'].includes(e.key))return
+    e.preventDefault()
+    const step=e.key==='ArrowRight'?1:-1
+    nav.querySelector('[data-step="'+step+'"]').focus({preventScroll:true})
+    move(step)
+  })
+  root.addEventListener('mouseenter',()=>{hover=true;schedule()})
+  root.addEventListener('mouseleave',()=>{hover=false;schedule()})
+  root.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null;clearTimeout(timer)},{passive:true})
+  root.addEventListener('touchend',e=>{
+    const end=e.changedTouches[0],dx=start?end.clientX-start.clientX:0
+    if(start&&Math.abs(dx)>45&&Math.abs(dx)>Math.abs(end.clientY-start.clientY))move(dx<0?1:-1)
+    else schedule()
+    start=null
+  })
+  root.addEventListener('touchcancel',()=>{start=null;schedule()})
+  document.addEventListener('visibilitychange',schedule)
+  reduced.addEventListener('change',()=>{playing=false;schedule()})
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()},{threshold:.25}).observe(root)
+}
+document.querySelectorAll('.showcase').forEach(enableShowcase)

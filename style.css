@@ -10,3 +10,24 @@
 .grid .card:nth-child(3n) .graphic{background:linear-gradient(140deg,#ffb66d,#ef7823);color:#14382c}
 .graphic{color:#d2ffe3}.graphic svg{width:74px;height:74px;fill:none;stroke:currentColor;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
 footer .bar{justify-content:center}footer strong{margin-right:auto}#realisations .card{display:flex;flex-direction:column}#realisations .card>div:last-child{flex:1;display:flex;flex-direction:column}#realisations .card b{margin-top:auto}
+
+
+.showcase{background:#063e30;color:white;border-radius:20px;overflow:hidden;touch-action:pan-y pinch-zoom}
+.spots{display:grid}
+.spot{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:center;gap:4%;padding:clamp(24px,4vw,56px);background:linear-gradient(115deg,#042e28,#0b5940);color:#fff}
+.spot[data-project="isif-8"]{background:linear-gradient(115deg,#112734,#274858)}
+.spot[data-project="isif-3"]{background:linear-gradient(115deg,#093c32,#116c59)}
+.spot svg{width:100%;max-width:355px;justify-self:end;color:#ffaf68}
+.spot small{color:#ffbd84}.spot h3{font-size:clamp(2rem,3.5vw,3.6rem);letter-spacing:-.04em}
+.spot p{color:#e1f4ed;font-size:1.07rem}
+.spot .btn{background:#ff994c;color:#122e25}.spot .btn:hover{background:white}.spot a:not(.btn):hover{color:#ffbd84}
+.showcase :focus-visible{outline:3px solid #ffcb96;outline-offset:4px}
+.showcase.ready .spot{grid-area:1/1;transition:opacity .45s ease}
+.spot[inert]{opacity:0;visibility:hidden}
+.spot-nav:not([hidden]){display:flex;align-items:center;gap:12px;padding:14px clamp(20px,4vw,56px);border-top:1px solid #fff3;background:#042e28}
+.spot-nav span{margin-left:auto;font-variant-numeric:tabular-nums}
+.spot-nav button{color:white;min-width:44px;height:44px;border-radius:24px;border:1px solid #ffffff65;text-decoration:none;font-size:1.35rem}
+.spot-nav button:hover{background:#ffffff25}
+.spot-nav [data-play]{padding:0 18px;font-size:.95rem}
+.portfolio summary{cursor:pointer;color:var(--g);font-weight:700;padding:20px 0 0}
+@media(max-width:690px){.spot{grid-template-columns:1fr;position:relative;gap:0}.spot svg{position:absolute;width:76px;right:10px;top:10px}.spot small{padding-right:56px;min-height:38px;font-size:.73rem}.spot .actions{align-items:flex-start;flex-direction:column}.spot .btn{padding:12px 14px}.spot-nav:not([hidden]){gap:8px;padding:12px}.spot p{font-size:1rem}}

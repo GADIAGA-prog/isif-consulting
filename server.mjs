@@ -18,7 +18,7 @@ return method==='GET'?r.json():null
 const DB={
 async batch(statements){await rest('?on_conflict=id','POST',statements.slice(1).map(q=>row(q.values)),'resolution=ignore-duplicates,return=minimal')},
 prepare(sql){return {values:[],bind(...v){this.values=v;return this},
-async all(){let filter=sql.includes('visible=1')?'&visible=eq.1&select=id,title,subtitle,image,kind,stamp':'';let results=[]
+async all(){let filter=sql.includes('visible=1')?'&visible=eq.1&select=id,title,subtitle,image,kind,stamp,link':'';let results=[]
 for(let offset=0;;offset+=300){let page=await rest('?order=stamp.desc,id.asc&limit=300&offset='+offset+filter);results.push(...page);if(page.length<300)break}
 return {results}},
 async first(){const id=this.values[0];if(!/^(isif-\d+|[a-f0-9-]{36})$/.test(id))return null
