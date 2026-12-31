@@ -12,7 +12,7 @@
 footer .bar{justify-content:center}footer strong{margin-right:auto}#realisations .card{display:flex;flex-direction:column}#realisations .card>div:last-child{flex:1;display:flex;flex-direction:column}#realisations .card b{margin-top:auto}
 
 
-.showcase{background:#063e30;color:white;border-radius:20px;overflow:hidden;touch-action:pan-y pinch-zoom}
+.pp-panel{display:grid;place-items:center;background:#071827;height:175px}.pp-mark,.card .pp-mark{display:block;width:128px;height:128px;object-fit:contain;border-radius:50%}.spot>.pp-mark{justify-self:center;box-shadow:0 0 0 9px #ffffff14,0 0 0 30px #ffffff0a,0 0 0 55px #ffffff08}.spot[data-project="isif-10"]{background:linear-gradient(110deg,#06172b,#15385c)}.story>.pp-mark{margin:0 0 20px}.spot[data-project="isif-10"] .actions{gap:16px;flex-direction:row;align-items:center}@media(max-width:690px){.spot>.pp-mark{position:absolute;width:64px;height:64px;top:14px;right:14px;box-shadow:0 0 0 5px #fff1}.spot[data-project="isif-10"] small{padding-right:65px;min-height:45px}.spot[data-project="isif-10"] .actions{gap:12px 16px}.spot[data-project="isif-10"] .btn{width:100%;text-align:center}}.showcase{background:#063e30;color:white;border-radius:20px;overflow:hidden;touch-action:pan-y pinch-zoom}
 .spots{display:grid}
 .spot{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:center;gap:4%;padding:clamp(24px,4vw,56px);background:linear-gradient(115deg,#042e28,#0b5940);color:#fff}
 .spot[data-project="isif-8"]{background:linear-gradient(115deg,#112734,#274858)}
