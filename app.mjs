@@ -1,6 +1,5 @@
 const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
-const writeTo=(subject,body)=>'mailto:contact@isifconsulting.com?subject='+encodeURIComponent(subject.replace(/[
-]+/g,' '))+'&body='+encodeURIComponent(body)
+const writeTo=(subject,body)=>'mailto:contact@isifconsulting.com?subject='+encodeURIComponent(subject.replaceAll(String.fromCharCode(13),' ').replaceAll(String.fromCharCode(10),' '))+'&body='+encodeURIComponent(body)
 const kinds={creation:'Réalisations',formation:'Formations',article:'Articles',annonce:'Annonces'}
 const names={creation:'Réalisation',formation:'Formation',article:'Article',annonce:'Annonce'}
 const seeds=[
@@ -39,7 +38,7 @@ function showcase(posts){
   const slides=picks.flatMap(([id,tag,copy,url,label,path])=>{
     const p=projects.find(x=>x.id===id)
     if(!p)return []
-    if(p.link){url=p.link;if(id==='isif-10')label='Accéder à ParisPromax'}
+    if(p.link&&!/^https:\/\/(?:[a-z0-9-]+\.)*(?:wa\.me|whatsapp\.com)\b/i.test(p.link)){url=p.link;if(id==='isif-10')label='Accéder à ParisPromax'}
     return [`<article class="spot" data-project="${id}" aria-label="${safe(p.title)}">
       <div><small>${tag}</small><h3>${safe(p.title)}</h3><p>${copy}</p>
       <div class="actions"><a class="btn" href="${safe(url)}"${url.startsWith('https:')?' target="_blank" rel="noopener noreferrer"':''}>${label}</a><a href="/p/${id}">Voir la fiche</a></div></div>
@@ -98,7 +97,7 @@ return json({id})
 }
 if(path.startsWith('/p/')){
 const p=await db.prepare('SELECT * FROM posts WHERE id=? AND visible=1').bind(path.slice(3)).first()
-if(p)return html(page(p.title,`<section class="wrap story"><small>${names[p.kind]} · ISIF Consulting</small><h1>${safe(p.title)}</h1><h3>${safe(p.subtitle)}</h3>${p.image?'<img class="photo" src="'+safe(p.image)+'" alt="">':''}<p class="body">${safe(String(p.body||'').replace(/(?:sur|via|par) WhatsApp/gi,'par e-mail'))}</p><div class="actions">${p.link?'<a class="btn" href="'+safe(p.link)+'">'+(p.kind==='formation'?'S’inscrire':'Accéder au projet')+'</a>':''}<a href="${safe(writeTo((p.kind==='formation'?'Préinscription : ':'Renseignements : ')+p.title,'Bonjour ISIF Consulting, je souhaite '+(p.kind==='formation'?'me préinscrire à la formation ':'en savoir plus ' + 'sur ')+p.title+'.'))}">${p.kind==='formation'?'Me préinscrire par e-mail':'Écrire à ISIF par e-mail'}</a></div><hr><b>Partager</b>${share(p,origin+path)}</section>`,p.subtitle,p.image||origin+'/hero.png',origin+path))
+if(p)return html(page(p.title,`<section class="wrap story"><small>${names[p.kind]} · ISIF Consulting</small><h1>${safe(p.title)}</h1><h3>${safe(p.subtitle)}</h3>${p.image?'<img class="photo" src="'+safe(p.image)+'" alt="">':''}<p class="body">${safe(String(p.body||'').replace(/(?:sur|via|par) WhatsApp/gi,'par e-mail'))}</p><div class="actions">${p.link&&!/^https:\/\/(?:[a-z0-9-]+\.)*(?:wa\.me|whatsapp\.com)\b/i.test(p.link)?'<a class="btn" href="'+safe(p.link)+'">'+(p.kind==='formation'?'S’inscrire':'Accéder au projet')+'</a>':''}<a href="${safe(writeTo((p.kind==='formation'?'Préinscription : ':'Renseignements : ')+p.title,'Bonjour ISIF Consulting, je souhaite '+(p.kind==='formation'?'me préinscrire à la formation ':'en savoir plus ' + 'sur ')+p.title+'.'))}">${p.kind==='formation'?'Me préinscrire par e-mail':'Écrire à ISIF par e-mail'}</a></div><hr><b>Partager</b>${share(p,origin+path)}</section>`,p.subtitle,p.image||origin+'/hero.png',origin+path))
 }
 if(path==='/admin')return html(page('Administration',admin((await db.prepare('SELECT * FROM posts ORDER BY stamp DESC').all()).results,origin)))
 if(path==='/'||path==='/index.html')return html(page('Conseil, ingénierie et formation',home((await db.prepare('SELECT id,title,subtitle,image,kind,stamp,link FROM posts WHERE visible=1 ORDER BY stamp DESC').all()).results),undefined,origin+'/hero.png',origin+'/'))
