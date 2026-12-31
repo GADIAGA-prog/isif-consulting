@@ -15,7 +15,13 @@ let r=await fetch(SUPABASE_URL+'/rest/v1/isif_posts'+query,{method,headers:{apik
 if(!r.ok)throw Error('Database HTTP '+r.status)
 return method==='GET'?r.json():null
 }
-const DB={
+async function inbox(data,offset=0){
+const endpoint=SUPABASE_URL+'/rest/v1/isif_contact'+(data?'':'?order=created_at.desc&limit=26&offset='+offset)
+const result=await fetch(endpoint,{method:data?'POST':'GET',headers:{apikey:SUPABASE_KEY,'x-isif-access':ISIF_DB_TOKEN,'Content-Type':'application/json',Prefer:'return=minimal'},body:data?JSON.stringify(data):undefined,signal:AbortSignal.timeout(10000)})
+if(!result.ok)throw Error('Contact indisponible')
+if(!data)return result.json()
+}
+const DB={inbox,
 async batch(statements){await rest('?on_conflict=id','POST',statements.slice(1).map(q=>row(q.values)),'resolution=ignore-duplicates,return=minimal')},
 prepare(sql){return {values:[],bind(...v){this.values=v;return this},
 async all(){let filter=sql.includes('visible=1')?'&visible=eq.1&select=id,title,subtitle,image,kind,stamp,link':'';let results=[]
@@ -41,7 +47,13 @@ for await(let chunk of req){body+=chunk;if(body.length>110000){res.writeHead(413
 let sid=req.headers.cookie?.split(/; */).find(x=>x.startsWith('__Host-isif='))?.split('=')[1]
 let admin=!!sid&&pool.get(sid)?.until>Date.now()
 res.setHeader('Cache-Control','no-store');res.setHeader('X-Frame-Options','DENY')
-if(req.method==='POST'&&req.headers.origin!==base){res.writeHead(403);return res.end()}
+if(req.method==='POST'&&url.pathname==='/contact'){
+if(![base,'https://isifconsulting.com','https://www.isifconsulting.com'].includes(req.headers.origin)||!req.headers['content-type']?.startsWith('application/x-www-form-urlencoded')){res.writeHead(403);return res.end('Requête refusée.')}
+const key='contact:'+(req.headers['x-forwarded-for']?.split(',').at(-1)?.trim()||req.socket.remoteAddress)
+let bucket=limited.get(key)
+if(!bucket||bucket.until<Date.now()){bucket={n:0,until:Date.now()+300000};limited.set(key,bucket)}
+if(++bucket.n>6){res.writeHead(429,{'Content-Type':'text/plain;charset=utf-8'});return res.end('Trop de demandes. Réessayez dans cinq minutes.')}
+}else if(req.method==='POST'&&req.headers.origin!==base){res.writeHead(403);return res.end()}
 if(url.pathname==='/logout'){pool.delete(sid);res.writeHead(303,{Location:'/','Set-Cookie':cookie('',0)});return res.end()}
 if(url.pathname==='/admin'&&!admin){
 if(req.method==='POST'){
